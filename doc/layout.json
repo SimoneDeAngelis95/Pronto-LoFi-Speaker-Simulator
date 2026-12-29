@@ -1,0 +1,194 @@
+{
+  "canvas": [
+    1536,
+    1024
+  ],
+  "editor": [
+    960,
+    640
+  ],
+  "mainKnobFrameSize": 256,
+  "smallKnobFrameSize": 192,
+  "frames": 128,
+  "knobs": {
+    "tone": [
+      197,
+      305,
+      244,
+      244
+    ],
+    "drive": [
+      646,
+      305,
+      244,
+      244
+    ],
+    "degrade": [
+      1090,
+      305,
+      244,
+      244
+    ],
+    "mix": [
+      303,
+      688,
+      184,
+      184
+    ],
+    "output": [
+      1044,
+      688,
+      184,
+      184
+    ]
+  },
+  "modeSelector": [
+    235,
+    166,
+    1065,
+    76
+  ],
+  "modeHitRegions": [
+    [
+      235,
+      166,
+      355,
+      76
+    ],
+    [
+      590,
+      166,
+      355,
+      76
+    ],
+    [
+      945,
+      166,
+      355,
+      76
+    ]
+  ],
+  "squelchOn": [
+    665,
+    827,
+    101,
+    58
+  ],
+  "squelchOff": [
+    770,
+    827,
+    101,
+    58
+  ],
+  "squelchVisibleIn": "walkie-talkie",
+  "boundsFormat": "x,y,width,height",
+  "squelchFrame": [
+    640,
+    792,
+    248,
+    100
+  ],
+  "squelchFrameBakedIntoBackground": true,
+  "markings": {
+    "ticksPerKnob": 19,
+    "sweepDegrees": 270,
+    "stepDegrees": 15,
+    "mainRadius": 142,
+    "smallRadius": 105,
+    "font": "DIN Condensed Bold",
+    "fontSize": 40,
+    "tracking": 3,
+    "labels": [
+      {
+        "text": "TONE",
+        "centreX": 319,
+        "top": 560
+      },
+      {
+        "text": "DRIVE",
+        "centreX": 768,
+        "top": 560
+      },
+      {
+        "text": "DEGRADE",
+        "centreX": 1212,
+        "top": 560
+      },
+      {
+        "text": "MIX",
+        "centreX": 395,
+        "top": 875
+      },
+      {
+        "text": "OUTPUT",
+        "centreX": 1136,
+        "top": 875
+      }
+    ],
+    "sharedAcrossAllModes": true
+  },
+  "radioPad": [
+    699,
+    600,
+    118,
+    190
+  ],
+  "sensitivityButtons": [
+    [
+      620,
+      920,
+      74,
+      48
+    ],
+    [
+      694,
+      920,
+      74,
+      48
+    ],
+    [
+      768,
+      920,
+      74,
+      48
+    ],
+    [
+      842,
+      920,
+      74,
+      48
+    ]
+  ],
+  "presetButtons": [
+    [
+      151,
+      984,
+      44,
+      40
+    ],
+    [
+      195,
+      984,
+      272,
+      40
+    ],
+    [
+      467,
+      984,
+      44,
+      40
+    ]
+  ],
+  "infoButton": [
+    1448,
+    984,
+    52,
+    40
+  ],
+  "widthSlider": [
+    700,
+    984,
+    224,
+    40
+  ]
+}

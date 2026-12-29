@@ -1,0 +1,15 @@
+# Local builds and generated IDE projects
+/build*/
+/cmake-build-*/
+/CMakeFiles/
+/CMakeCache.txt
+/Pronto_artefacts/
+*.xcodeproj/
+*.xcworkspace/
+*.xcuserstate
+.vs/
+.idea/
+
+# Local system files
+.DS_Store
+Thumbs.db

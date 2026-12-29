@@ -6,7 +6,7 @@ See [Release automation](release.md) for installers and tag rules.
 
 The CMake project builds VST3 and Audio Unit on macOS. The processor supports matching mono or stereo input/output layouts.
 
-macOS builds have been checked. Windows and Linux have not yet been validated.
+GitHub Actions builds and tests macOS and Windows x64. Linux has not been validated.
 
 ## Build
 

@@ -12,15 +12,15 @@ The workflow checks that the tagged commit is reachable from main and that the t
 
 The macOS and Windows jobs run in parallel. Both build Release, run CTest and check VST3 with pluginval at strictness 10. macOS also runs auval and verifies both architectures before packaging. The draft job runs only after both jobs succeed on a new version tag. It attaches both installers and SHA256SUMS.txt. Only this job needs repository write access.
 
-Review the draft, add the relevant changelog entries and test both installers before publishing manually. The workflow does not sign installers or notarize macOS packages. Operating systems may warn or block installation. No signing credentials are required for these builds.
+The draft uses the matching level-two version heading in CHANGELOG.md. Review the notes and test both installers before publishing manually. The workflow does not sign installers or notarize macOS packages. Operating systems may warn or block installation. No signing credentials are required for these builds.
 
 ## Local builds
 
 From the repository root run `bash scripts/build.sh` with Xcode on macOS or Git Bash and Visual Studio 2022 with the C++ workload on Windows. The script accepts additional CMake arguments, builds in build/release and leaves installed plug-ins untouched.
 
-For version 0.1.0, run the matching command below after building. Substitute the current CMake version for later builds.
+For version 1.0.0, run the matching command below after building. Substitute the current CMake version for later builds.
 
-- macOS with Xcode tools — `bash scripts/package-mac.sh 0.1.0`
-- Windows with Inno Setup 6 on PATH — `ISCC.exe /DVersion=0.1.0 scripts/windows.iss`
+- macOS with Xcode tools — `bash scripts/package-mac.sh 1.0.0`
+- Windows with Inno Setup 6 on PATH — `ISCC.exe /DVersion=1.0.0 scripts/windows.iss`
 
 Find the packages in dist. The universal macOS package targets macOS 12 or later and installs AU and VST3 in the system Library. The Windows x64 installer places VST3 in the system Common Files directory. The local commands do not run the external validators.

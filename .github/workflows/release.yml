@@ -98,6 +98,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
         with:
           pattern: Pronto-*
@@ -112,6 +115,8 @@ jobs:
           mac="Pronto-$VERSION-macOS.pkg"
           win="Pronto-$VERSION-Windows-x64.exe"
           sha256sum "$mac" "$win" > SHA256SUMS.txt
+          awk -v version="$VERSION" '/^## / { show = ($2 == version); next } show' ../CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md
           gh release create "v$VERSION" "$mac" "$win" SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Pronto $VERSION" \
-            --notes "macOS 12+ universal AU and VST3. Windows x64 VST3. Installers are unsigned."
+            --notes-file notes.md

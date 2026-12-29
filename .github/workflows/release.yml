@@ -1,0 +1,115 @@
+name: Pronto installers
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pronto-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event_name == 'workflow_dispatch' || (github.event.created && !github.event.deleted)
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: version
+        run: bash scripts/check-release.sh
+
+  build:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            platform: macOS
+            digest: 3c4c533bda0c5059eea3ddaea752d757ee2025041f0f47e6bcb0e87f6082b29f
+          - os: windows-2022
+            platform: Windows
+            digest: c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build and test
+        shell: bash
+        run: bash scripts/build.sh
+      - name: Validate VST3
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          SHA256: ${{ matrix.digest }}
+        run: |
+          curl -fsSL --retry 3 "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_$PLATFORM.zip" -o pv.zip
+          if [[ $PLATFORM == macOS ]]; then
+            echo "$SHA256  pv.zip" | shasum -a 256 -c -
+            validator=./pluginval.app/Contents/MacOS/pluginval
+          else
+            echo "$SHA256  pv.zip" | sha256sum -c -
+            validator=./pluginval.exe
+          fi
+          unzip -q pv.zip
+          "$validator" --strictness-level 10 --validate "$PWD/build/release/Pronto_artefacts/Release/VST3/Pronto.vst3"
+      - name: Validate AU and package universal plug-ins
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          ditto build/release/Pronto_artefacts/Release/AU/Pronto.component ~/Library/Audio/Plug-Ins/Components/Pronto.component
+          for i in {1..10}; do
+            if auval -a | grep -q 'Prnt.*Smon'; then break; fi
+            sleep 2
+          done
+          auval -v aufx Prnt Smon
+          bash scripts/package-mac.sh "$VERSION"
+      - name: Package Windows VST3
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DVersion=$env:VERSION" scripts/windows.iss
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Pronto-${{ matrix.platform }}
+          path: dist/Pronto-*
+          if-no-files-found: error
+          retention-days: 14
+
+  draft:
+    if: github.event_name == 'push'
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          pattern: Pronto-*
+          merge-multiple: true
+          path: dist
+      - name: Prepare draft for review
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          mac="Pronto-$VERSION-macOS.pkg"
+          win="Pronto-$VERSION-Windows-x64.exe"
+          sha256sum "$mac" "$win" > SHA256SUMS.txt
+          gh release create "v$VERSION" "$mac" "$win" SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Pronto $VERSION" \
+            --notes "macOS 12+ universal AU and VST3. Windows x64 VST3. Installers are unsigned."
